@@ -40,7 +40,7 @@ export default function Calculator() {
   ];
   return (
     <section id="calculator" className="calculator-wrap">
-      <div className="calculator reveal">
+      <div className="calculator">
         <span className="eyebrow">FREE TOOL</span>
         <h2>
           How much revenue are

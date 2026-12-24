@@ -268,3 +268,79 @@ test("the experience runs with local resources and every illustration decodes", 
   );
   expect(offsite).toEqual([]);
 });
+
+test("the white chapters follow the scroll in both directions", async ({ page }) => {
+  await page.goto("/experience");
+  const root = page.locator("html");
+  const stage = page.locator(".scene-stage");
+  const jump = (id: string, gap: number) =>
+    page.evaluate(
+      ({ id, gap }) => {
+        const height = document.querySelector(".scene-stage")!.clientHeight;
+        const top = document.getElementById(id)!.offsetTop - height * gap;
+        window.scrollTo({ top, behavior: "instant" });
+      },
+      { id, gap },
+    );
+  const edge = () =>
+    stage.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--edge")));
+
+  await expect(root).toHaveClass(/scroll-motion/);
+  await jump("position-zero", 1.45);
+  await expect(stage).toHaveAttribute("data-surface", "dark");
+  await jump("position-zero", 0.86);
+  await expect(stage).toHaveAttribute("data-surface", "enter");
+  const firstEdge = await edge();
+  expect(firstEdge).toBeGreaterThan(50);
+  await expect(root).toContainClass("paper-nav");
+  await expect(root).not.toContainClass("paper");
+  await jump("position-zero", 0.58);
+  await expect.poll(edge).toBeLessThan(firstEdge);
+  await expect(page.locator(".position-statements li").last()).toHaveCSS("opacity", "0");
+  await jump("position-zero", 0.1);
+  await expect(stage).toHaveAttribute("data-surface", "light");
+  await expect(root).toContainClass("paper");
+  await expect(page.locator(".position-content > p")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".position-content h2")).toBeInViewport();
+  await jump("calculator", 0);
+  await expect(stage).toHaveAttribute("data-surface", "light");
+  await expect(page.locator(".calculator")).toHaveCSS("opacity", "1");
+  await jump("method", 0.1);
+  await expect(page.locator(".method-note")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".method-content")).toHaveCSS("opacity", "1");
+  await jump("services", 0.55);
+  await expect(stage).toHaveAttribute("data-surface", "leave");
+  await jump("services", 0);
+  await expect(stage).toHaveAttribute("data-surface", "dark");
+  await expect(root).not.toHaveClass(/paper/);
+  await expect(page.locator("#services")).toHaveCSS("opacity", "1");
+  await jump("position-zero", 0.86);
+  await expect(stage).toHaveAttribute("data-surface", "enter");
+  await expect.poll(edge).toBe(firstEdge);
+  await jump("position-zero", 1.45);
+  await expect(page.locator("#proof")).not.toHaveAttribute("inert", "");
+  await expect(stage).toHaveAttribute("data-surface", "dark");
+});
+
+test("the white chapters stay legible with motion paused or disabled", async ({ page }) => {
+  await page.goto("/experience#position-zero");
+  const root = page.locator("html");
+  const stage = page.locator(".scene-stage");
+  await expect(stage).toHaveAttribute("data-surface", "light");
+  await expect(page.locator(".position-content h2")).toBeInViewport();
+  const before = await page.evaluate(() => window.scrollY);
+  await page.getByRole("button", { name: "Reduce animation" }).click();
+  await expect(root).not.toHaveClass(/scroll-motion/);
+  await expect(page.locator(".position-content")).toHaveCSS("transform", "none");
+  await expect(page.locator(".position-statements li").last()).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: "Enable animation" }).click();
+  await expect(stage).toHaveAttribute("data-surface", "light");
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(root).not.toHaveClass(/scroll-motion/);
+  for (const id of ["position-zero", "calculator", "method"]) {
+    await expect(page.locator("#" + id)).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  }
+  await expect(page.locator(".method-note")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".method-content")).toHaveCSS("transform", "none");
+});

@@ -814,27 +814,26 @@ h1 span {
   }
 }
 .position-section {
-  height: 230svh;
-  padding-top: 15svh;
+  min-height: 190svh;
+  padding-block: max(122px, 15svh) 10svh;
 }
 .position-content {
   position: sticky;
-  top: 15vh;
-  text-align: center;
+  top: max(122px, 15svh);
+  text-align: left;
   width: 90%;
-  max-width: 1200px;
   margin: auto;
 }
 .position-content h2,
 .method-content > h2 {
-  font-size: clamp(44px, 7vw, 110px);
+  font-size: clamp(44px, 5.2vw, 88px);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1;
 }
 .position-statements {
-  width: min(640px, 95%);
-  margin: 12vh auto 35px;
+  width: min(620px, 100%);
+  margin: clamp(35px, 8svh, 96px) 0 35px;
   text-align: left;
 }
 .position-statements li {
@@ -842,42 +841,92 @@ h1 span {
   align-items: center;
   gap: 27px;
   padding: 18px 0;
-  border-bottom: 1px solid #a0b5c12b;
-  font-size: clamp(20px, 2.3vw, 34px);
+  border-top: 1px solid #c5d3da;
+  font-size: clamp(20px, 1.85vw, 32px);
+  line-height: 1.35;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 .position-statements li > span {
   font-family: var(--mono);
   font-size: 11px;
-  color: var(--orange);
+  color: #ad4006;
   letter-spacing: 0.1em;
   font-weight: 400;
 }
 .position-content > p {
+  color: #354650;
   font-size: 16px;
-  margin: 35px auto;
+  margin: 35px 0;
   line-height: 1.7;
 }
+.position-section,
 .calculator-wrap,
 .method-section {
+  background: #fff;
+  color: #111820;
+  scroll-margin-top: calc(-1 * var(--scroll-inset));
+}
+.scroll-motion :is(.position-section, .calculator-wrap, .method-section) {
+  background: transparent;
+}
+.scene-stage[data-surface]:not([data-surface="dark"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background-color: white;
   background-image:
-    radial-gradient(ellipse at center, white 48%, transparent 85%),
-    linear-gradient(#37839d12 1px, transparent 1px),
-    linear-gradient(90deg, #37839d12 1px, transparent 1px),
-    radial-gradient(ellipse at center, white 65%, #d8f5fc 85%, #b1c6d2 100%);
+    radial-gradient(ellipse at center, white 45%, transparent 87%),
+    linear-gradient(#37839d10 1px, transparent 1px),
+    linear-gradient(90deg, #37839d10 1px, transparent 1px),
+    radial-gradient(ellipse at center, white 63%, #dcf8ff 84%, #aec5d0 100%);
   background-size:
     auto,
     24px 24px,
     24px 24px,
     auto;
-  background-attachment: fixed;
-  color: #111820;
+}
+.scene-stage[data-surface="enter"]::after {
+  mask-image: radial-gradient(
+    ellipse 165% 135% at 8% calc(135% + var(--edge)),
+    #000 98%,
+    transparent 100%
+  );
+}
+.scene-stage[data-surface="leave"]::after {
+  mask-image: radial-gradient(
+    ellipse 165% 135% at 92% calc(-35% - var(--edge)),
+    #000 98%,
+    transparent 100%
+  );
+}
+.scroll-motion .project-stage {
+  opacity: calc(1 - var(--retreat, 0));
+  transform: perspective(1200px) translateZ(calc(-320px * var(--retreat, 0)));
+}
+.scroll-motion .position-content {
+  opacity: var(--focus, 1);
+  transform: translateY(var(--lift, 0));
+}
+.scroll-motion
+  :is(.position-statements li, .position-content > p, .method-grid > div, .method-note) {
+  opacity: var(--step, 1);
+  transform: translateY(calc(22px * (1 - var(--step, 1))));
+}
+.scroll-motion :is(.calculator, .method-content):not(:focus-within) {
+  opacity: var(--focus, 1);
+  transform: perspective(1100px) translateZ(calc(-115px * (1 - var(--focus, 1))));
+}
+.scroll-motion .method-content {
+  transform-origin: 10% center;
+  translate: 0 calc(-16svh * var(--departure, 0));
+}
+.scroll-motion #services:not(:focus-within) {
+  opacity: var(--arrive, 1);
 }
 .calculator-wrap {
   padding: 14svh 0;
-  min-height: 360svh;
+  min-height: 185svh;
 }
 .calculator {
   position: sticky;
@@ -1018,15 +1067,14 @@ h1 span {
   padding-bottom: 4px;
 }
 .method-section {
-  height: 250svh;
-  padding-top: 10svh;
+  min-height: 175svh;
+  padding-block: max(125px, 16svh) 14svh;
 }
 .method-content {
   position: sticky;
-  top: 16vh;
+  top: max(125px, 16svh);
   width: 90%;
   margin: auto;
-  max-width: 1250px;
   text-align: left;
 }
 .method-content > h2 {
@@ -2132,16 +2180,17 @@ footer a:hover {
     left: auto;
     flex-shrink: 1;
   }
-  .position-section {
-    height: 230svh;
-    padding-top: 10vh;
+  .position-section,
+  .method-section {
+    min-height: 165svh;
+    padding-block: max(95px, 14svh) 12svh;
   }
   .position-content {
-    top: 22vh;
+    top: max(95px, 14svh);
     width: 88%;
   }
   .position-content h2 {
-    font-size: 44px;
+    font-size: min(10.4vw, 46px);
     letter-spacing: -0.05em;
   }
   .position-statements {
@@ -2163,7 +2212,7 @@ footer a:hover {
   }
   .calculator-wrap {
     padding: 12vh 0 15vh;
-    min-height: 360svh;
+    min-height: 185svh;
   }
   .calculator {
     width: 88%;
@@ -2211,13 +2260,9 @@ footer a:hover {
   .text-link {
     font-size: 9px;
   }
-  .method-section {
-    height: 230svh;
-    padding-top: 10vh;
-  }
   .method-content {
     width: 88%;
-    top: 13vh;
+    top: max(95px, 14svh);
   }
   .method-content > h2 {
     font-size: 37px;
@@ -2256,9 +2301,6 @@ footer a:hover {
     display: flex;
     flex-direction: column;
     gap: clamp(17px, 4svh, 38px);
-  }
-  .paper .chapter-nav {
-    display: none;
   }
   .feature-copy {
     position: relative;
@@ -2575,7 +2617,6 @@ footer a:hover {
     gap: 13px;
     overflow: auto;
     scrollbar-width: none;
-    background: linear-gradient(0deg, #040609c9, transparent);
     padding: 10px 0 4px;
   }
   .chapter-nav a {
@@ -2735,18 +2776,44 @@ footer a:hover {
 }
 .paper .site-header {
   color: #09131b;
-  background: linear-gradient(#effcffdd, transparent);
+  background: linear-gradient(#f7fdfffa 12%, #f7fdffed 58%, transparent);
 }
-.paper .chapter-nav a,
+.paper-nav .chapter-nav a,
 .paper .menu-toggle:not([aria-expanded="true"]),
 .paper .navigation:not(.is-open) {
   color: #334757;
 }
-.paper .chapter-nav a.active {
+.paper-nav .chapter-nav a.active {
   color: #131a23;
 }
-.paper .chapter-nav a.active span {
-  background: #fa621d;
+.paper-nav .chapter-nav a.active span {
+  background: #c34600;
+}
+.chapter-nav::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  height: 85px;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(transparent, #f3fcfff5 58%, #e4f9ff);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.paper-nav .chapter-nav::before {
+  opacity: 1;
+}
+.scene-stage:is([data-surface="enter"], [data-surface="leave"]) ~ .chapter-nav::before {
+  opacity: 0;
+}
+.paper-nav .motion-toggle {
+  background: #ffffffcf;
+  border-color: #73848e;
+  color: #243845;
+}
+.paper :is(.site-header, .calculator) :focus-visible,
+.paper-nav .chapter-nav a:focus-visible {
+  outline-color: #a4400c;
 }
 .method-grid p,
 .method-note {
@@ -2945,12 +3012,23 @@ footer a:hover {
     bottom: 6px;
   }
 }
-@media (max-height: 810px) {
+@media (max-height: 810px), (max-width: 700px) and (max-height: 900px) {
   .calculator-wrap {
     min-height: 0;
     padding-block: 105px;
   }
   .calculator {
+    position: static;
+  }
+}
+@media (max-height: 630px) {
+  .position-section,
+  .method-section {
+    min-height: 0;
+    padding-block: 104px;
+  }
+  .position-content,
+  .method-content {
     position: static;
   }
 }

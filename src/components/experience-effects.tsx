@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { connectGallery } from "./project-gallery";
+import { connectPaper } from "./paper-transition";
 
 const chapters = [
   ["DEMAND", "demand"],
@@ -21,6 +22,15 @@ export default function ExperienceEffects() {
   const nav = useRef<HTMLElement>(null);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const anchor = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    const align = anchor && (!window.scrollY || Math.abs(anchor.getBoundingClientRect().top) < 130);
+    root.classList.add("effects-ready");
+    if (align) anchor.scrollIntoView({ behavior: "instant" });
+    return () => root.classList.remove("effects-ready");
+  }, []);
+
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduced(media.matches);
@@ -43,7 +53,7 @@ export default function ExperienceEffects() {
       pointerY = 0;
     const chapterElements = chapters.map(([, id]) => document.getElementById(id)!);
     const links = [...nav.current!.querySelectorAll("a")];
-    const [, proof, position, calculator, , services] = chapterElements;
+    const [, proof, position] = chapterElements;
     const end = document.getElementById("cognexa")!;
     const hero = document.querySelector<HTMLElement>(".hero-frame")!;
     const demand = document.querySelector<HTMLElement>(".demand-section")!;
@@ -53,6 +63,7 @@ export default function ExperienceEffects() {
     const features = [...document.querySelectorAll<HTMLElement>(".feature-section")];
     const viewport = stage.current!;
     const navigation = nav.current!;
+    const surface = connectPaper(viewport, chapterElements, animateScene);
     let previousFrame = performance.now(),
       start = 0,
       lastChapter = -1;
@@ -71,12 +82,9 @@ export default function ExperienceEffects() {
       const h = viewport.clientHeight || innerHeight;
       const y = current / h;
       if (y > 0.05) root.classList.remove("play-intro");
+      const { exit, services: servicesPhase, covered } = surface.update(target, h);
       const portfolio = gallery.update(current);
-      const visible = current < end.offsetTop + h;
-      const paper =
-        current >= calculator.offsetTop - h * 0.1 && current < services.offsetTop - h * 0.1;
-      const servicesPhase = smooth((current - services.offsetTop + h) / h);
-      const exit = smooth((current - position.offsetTop + h) / h);
+      const visible = target < end.offsetTop + h;
       const active = chapterElements.reduce(
         (idx, el, i) => (current >= el.offsetTop - h * 0.28 ? i : idx),
         0,
@@ -90,7 +98,6 @@ export default function ExperienceEffects() {
         });
         lastChapter = active;
       }
-      root.classList.toggle("paper", paper);
       root.classList.toggle("at-start", y < 0.15);
       root.classList.toggle("past-story", current > end.offsetTop - h * 0.35);
       viewport.style.opacity = visible ? "1" : "0";
@@ -112,7 +119,7 @@ export default function ExperienceEffects() {
           feature.style.setProperty("--distance", Math.sin(phase * Math.PI) * 48 + "px");
         }
       }
-      if (scene && visible && !paper) {
+      if (scene && visible && !covered) {
         const elapsed = (time - start) / 1000;
         const openingPhase = skipIntro || y > 0.05 ? 1 : smooth((elapsed - 0.12) / 2.3);
         scene.update({
@@ -155,7 +162,6 @@ export default function ExperienceEffects() {
       { threshold: 0.04 },
     );
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
-    root.classList.add("effects-ready");
     if (animateScene && !skipIntro) root.classList.add("play-intro");
     const boot = async () => {
       if (!animateScene || !canvas.current) return;
@@ -182,19 +188,13 @@ export default function ExperienceEffects() {
       window.clearTimeout(timer);
       scene?.dispose();
       gallery.dispose();
+      surface.dispose();
       observer.disconnect();
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", pointer);
       document.removeEventListener("visibilitychange", schedule);
-      root.classList.remove(
-        "effects-ready",
-        "has-webgl",
-        "at-start",
-        "paper",
-        "past-story",
-        "play-intro",
-      );
+      root.classList.remove("has-webgl", "at-start", "past-story", "play-intro");
     };
   }, [paused, reduced]);
   return (

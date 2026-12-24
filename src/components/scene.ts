@@ -36,6 +36,7 @@ const fragmentShader = `
   uniform float uIntro;
   uniform float uFade;
   uniform float uService;
+  uniform float uPass;
   uniform float uPhone;
   uniform float uProject;
   float noise(vec2 p) {
@@ -68,6 +69,10 @@ const fragmentShader = `
     float t=uTime*.25+uProject*8.;
     vec2 grid=vec2(atan(uv.x*.63)*1.59,uv.y*inversesqrt(1.+.41*uv.x*uv.x));
     vec2 p=grid+vec2(uProject*4.,0.);
+    float lift = uPass * (1. - uService);
+    p *= 1. - .46 * lift;
+    p.y -= .24 * lift;
+    p.x += .13 * lift * p.y;
     vec2 cell=fract(p*12.+.5)-.5;
     vec2 line=1.-smoothstep(vec2(0.),fwidth(p)*12.*.7,abs(cell));
     float mesh=max(line.x,line.y)*.13;
@@ -113,6 +118,11 @@ const fragmentShader = `
       word.r=printing(warp+vec2(aberration,0.),.9).r;
       word.b=printing(warp-vec2(aberration,0.),.9).b;
       col+=word*1.4+printing(warp,4.)*.47;
+      #ifndef LENS
+        float horizon = .74 - lift * 1.8 + .14 * ref.x;
+        float reflection = exp(-6. * abs(ref.y + horizon + blur.x * .14));
+        col += vec3(.68,.87,1.) * (reflection + .42 * edge) * lift;
+      #endif
       #ifdef LENS
         float angle=atan(norm.y,norm.x);
         float lens=sin(3.14*norm.x+angle*2.+t+blur.y*.35);
@@ -197,6 +207,7 @@ export function createScene(canvas: HTMLCanvasElement, invalidate: () => void) {
     uFade: { value: 1 },
     uPhone: { value: 0 },
     uService: { value: 0 },
+    uPass: { value: 0 },
   };
   const shader = (defines: Record<string, number>) =>
     new THREE.ShaderMaterial({
@@ -284,7 +295,8 @@ export function createScene(canvas: HTMLCanvasElement, invalidate: () => void) {
     uniforms.uIntro.value = opening;
     uniforms.uScroll.value = y;
     uniforms.uProject.value = portfolio;
-    uniforms.uFade.value = 1 - exit * 0.76 * (1 - services);
+    uniforms.uFade.value = 1 - exit * 0.22 * (1 - services);
+    uniforms.uPass.value = exit;
     uniforms.uService.value = services;
     const settled = smoothstep(opening, 0.4, 1);
     const expand = smoothstep(opening, 0.0, 0.45);
@@ -292,18 +304,19 @@ export function createScene(canvas: HTMLCanvasElement, invalidate: () => void) {
     lens.visible = opening < 0.72;
     lens.scale.setScalar(0.13 + expand * 2.15 - reveal * 2.28);
     lens.position.z = 0.1;
-    cross.visible = opening > 0.35 && services < 1;
+    cross.visible = opening > 0.35 && exit < 1 && services === 0;
     const size = phone ? Math.min(1.1, camera.aspect * 1.58) : Math.min(1.29, camera.aspect * 0.9);
-    cross.scale.setScalar(size * (0.005 + reveal * (1.71 - 0.715 * settled)) * (1 - exit * 0.6));
-    cross.position.set(pointerX * 0.1, phone ? 0.06 : -0.12, -0.35 - portfolio * 0.26);
+    cross.scale.setScalar(size * (0.005 + reveal * (1.71 - 0.715 * settled)) * (1 + exit * 0.65));
+    cross.position.set(pointerX * 0.1, phone ? 0.06 : -0.12, -0.35 - portfolio * 0.26 + exit * 4.5);
     cross.rotation.set(
-      pointerY * 0.12 + 0.028 * Math.sin(elapsed * 0.64),
+      pointerY * 0.12 + 0.028 * Math.sin(elapsed * 0.64) - exit * 0.45,
       -0.035 -
         Math.sin(elapsed * 0.51) * 0.05 -
         smoothstep(y, 0.1, 2.9) * 0.54 -
-        portfolio * Math.PI * 1.45 +
+        portfolio * Math.PI * 1.45 -
+        exit * 1.45 +
         pointerX * 0.18,
-      0.018 * Math.sin(elapsed * 0.41),
+      0.018 * Math.sin(elapsed * 0.41) + exit * 0.19,
     );
     renderer.render(scene, camera);
   };
