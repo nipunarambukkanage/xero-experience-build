@@ -1,3 +1,14 @@
+import ai from "@/assets/projects/ai.webp";
+import home from "@/assets/projects/home.webp";
+import otaku from "@/assets/projects/otaku.webp";
+import care from "@/assets/projects/care.webp";
+import socks from "@/assets/projects/socks.webp";
+import engineering from "@/assets/projects/engineering.webp";
+import leads from "@/assets/projects/leads.webp";
+import analytics from "@/assets/images/analytics.webp";
+import handshake from "@/assets/images/handshake.webp";
+import pricing from "@/assets/images/pricing.webp";
+
 export const projects = [
   {
     name: "Cognexa",
@@ -7,7 +18,7 @@ export const projects = [
       "Our own AI company: the automation and custom AI builds behind the AI-search work that ships with every engagement here.",
     tags: ["automation", "ai-search", "custom-ai"],
     href: "https://cognexa.co.za/",
-    kind: "ai",
+    image: ai,
   },
   {
     name: "Tiny Homes SA",
@@ -16,7 +27,7 @@ export const projects = [
     description: "Prefab homes specced, priced and enquired for without a showroom visit.",
     tags: ["lead-gen", "e-commerce", "paid-ads"],
     href: "https://www.positionxero.com/work#tiny-homes-sa",
-    kind: "home",
+    image: home,
   },
   {
     name: "Otaku Kulture",
@@ -26,7 +37,7 @@ export const projects = [
       "Anime and car-culture merch sold to a fandom that scrolls first and checks out fast.",
     tags: ["e-commerce", "paid-ads", "seo"],
     href: "https://www.positionxero.com/work#otaku-kulture",
-    kind: "otaku",
+    image: otaku,
   },
   {
     name: "Cajee Botes",
@@ -36,7 +47,7 @@ export const projects = [
       "Orthotics, prosthetics and compression care: assessments booked on WhatsApp, found locally.",
     tags: ["healthcare", "local-seo", "booking"],
     href: "https://www.positionxero.com/work#cajee-botes",
-    kind: "care",
+    image: care,
   },
   {
     name: "Vital Socks",
@@ -46,7 +57,7 @@ export const projects = [
       "Compression socks for nurses, runners and long office days, with a fit finder that sizes every pair by the ankle.",
     tags: ["e-commerce", "web-design", "seo"],
     href: "https://www.positionxero.com/work#vital-socks",
-    kind: "socks",
+    image: socks,
   },
   {
     name: "Austek Engineering",
@@ -56,7 +67,7 @@ export const projects = [
       "Coded welding and stainless steel fabrication for Gauteng’s production plants, with every service set out and a quote request one click away.",
     tags: ["industrial", "web-design", "local-seo"],
     href: "https://www.positionxero.com/work#austek-engineering",
-    kind: "engineering",
+    image: engineering,
   },
   {
     name: "Peak Leads",
@@ -66,7 +77,7 @@ export const projects = [
       "Lead generation for South African trades: a scroll-driven 3D site, a page for every service and a call booking flow.",
     tags: ["lead-gen", "web-design", "seo"],
     href: "https://www.positionxero.com/work#peak-leads",
-    kind: "leads",
+    image: leads,
   },
 ];
 
@@ -166,7 +177,7 @@ export const posts = [
     title: "Visitors but No Enquiries? Where to Look",
     description:
       "Your site gets visits and the phone stays quiet. How to check who is arriving, whether they can reach you on a phone, and whether enquiries are counted.",
-    image: "/images/handshake.jpg",
+    image: handshake,
     alt: "Two people in business shirts shaking hands in an office",
     path: "blog/website-visitors-no-enquiries",
     link: "Read the guide",
@@ -176,8 +187,8 @@ export const posts = [
     title: "What a Website Costs in South Africa",
     description:
       "Once-off quotes and monthly packages side by side, with sourced rand prices and the three-year totals.",
-    image: "/images/pricing.jpg",
-    alt: "A calculator, euro banknotes and printed bar charts on a desk",
+    image: pricing,
+    alt: "A calculator and South African rand notes on printed cost charts",
     path: "web-design-prices-south-africa",
     link: "Read the breakdown",
   },
@@ -186,7 +197,7 @@ export const posts = [
     title: "What Is AI SEO? A Plain Guide",
     description:
       "What Google, OpenAI and Perplexity say they need, how to measure it, and what a South African business can do now.",
-    image: "/images/analytics.jpg",
+    image: analytics,
     alt: "A laptop on a glass desk showing an analytics dashboard with charts",
     path: "blog/what-is-ai-seo",
     link: "Read the analysis",

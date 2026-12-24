@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { connectGallery } from "./project-gallery";
 
 const chapters = [
   ["DEMAND", "demand"],
@@ -48,9 +49,8 @@ export default function ExperienceEffects() {
     const demand = document.querySelector<HTMLElement>(".demand-section")!;
     const opening = hero.querySelector<HTMLElement>(".opening")!;
     const intro = hero.querySelector<HTMLElement>(".hero-inner")!;
-    const projects = [...document.querySelectorAll<HTMLElement>(".project-step")];
+    const gallery = connectGallery(proof, animateScene);
     const features = [...document.querySelectorAll<HTMLElement>(".feature-section")];
-    const compact = window.matchMedia("(max-width: 700px)");
     const viewport = stage.current!;
     const navigation = nav.current!;
     let previousFrame = performance.now(),
@@ -71,8 +71,7 @@ export default function ExperienceEffects() {
       const h = viewport.clientHeight || innerHeight;
       const y = current / h;
       if (y > 0.05) root.classList.remove("play-intro");
-      const portfolio =
-        (current - proof.offsetTop) / Math.max(1, position.offsetTop - proof.offsetTop - h);
+      const portfolio = gallery.update(current);
       const visible = current < end.offsetTop + h;
       const paper =
         current >= calculator.offsetTop - h * 0.1 && current < services.offsetTop - h * 0.1;
@@ -103,39 +102,6 @@ export default function ExperienceEffects() {
         opening.inert = headline > 0.5;
         intro.inert = headline <= 0.5;
         demand.style.opacity = String(smooth((y - 1.15) / 0.22) * (1 - smooth((y - 2.21) / 0.45)));
-      }
-      if ((portfolio > -0.18 && portfolio < 1.22) || !proof.dataset.initialized) {
-        proof.dataset.initialized = "true";
-        const progress = Math.min(
-          projects.length - 1,
-          clamp(portfolio) * (projects.length + 0.55) - 0.85,
-        );
-        const selected = Math.max(0, Math.min(projects.length - 1, Math.round(progress)));
-        projects.forEach((project, i) => {
-          const distance = i - progress;
-          const near = animateScene ? Math.abs(distance) <= 1.7 : i === selected;
-          project.inert = i !== selected;
-          project.hidden = !near;
-          if (!near) return;
-          const x = animateScene ? distance * (compact.matches ? 112 : 74) : 0;
-          const angle = animateScene
-            ? -distance * (compact.matches ? 14 : 30) + (compact.matches ? 0 : 9)
-            : 0;
-          const depth = animateScene ? -Math.abs(distance) * (compact.matches ? 100 : 270) : 0;
-          project.style.setProperty("--shift", x + "vw");
-          project.style.setProperty("--angle", angle + "deg");
-          project.style.setProperty("--depth", depth + "px");
-          project.style.setProperty(
-            "--copy",
-            String(
-              i === selected
-                ? animateScene
-                  ? 1 - smooth((Math.abs(distance) - 0.41) / 0.22)
-                  : 1
-                : 0,
-            ),
-          );
-        });
       }
       if (animateScene && servicesPhase > 0 && visible) {
         for (const feature of features) {
@@ -215,6 +181,7 @@ export default function ExperienceEffects() {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
       scene?.dispose();
+      gallery.dispose();
       observer.disconnect();
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", resize);

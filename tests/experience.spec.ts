@@ -181,3 +181,90 @@ test("WebGL failures preserve a usable interface", async ({ page }) => {
   await expect(page.locator(".fallback-cross")).toBeVisible();
   await expect(page.locator("html")).not.toHaveClass(/has-webgl/);
 });
+
+test("the project controls follow scrolling, keys and touch without trapping focus", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/experience");
+  await page.getByRole("link", { name: "SCROLL TO EXPLORE" }).click();
+  await page.getByRole("link", { name: "PROOF", exact: true }).click();
+  const gallery = page.getByRole("region", { name: "Selected projects" });
+  const next = gallery.getByRole("button", { name: "Next project" });
+  const previous = gallery.getByRole("button", { name: "Previous project" });
+  const current = gallery.locator(".project-step:not([inert])");
+  await expect(current.locator("h2")).toHaveText("Cognexa");
+  await expect(next).toBeInViewport();
+  await expect(previous).toBeDisabled();
+  if (isMobile) {
+    const client = await page.context().newCDPSession(page);
+    const frame = await current.locator(".project-preview").boundingBox();
+    if (!frame) throw new Error("Missing project preview");
+    const y = frame.y + frame.height / 2;
+    for (const fraction of [0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2]) {
+      await client.send("Input.dispatchTouchEvent", {
+        type: fraction === 0.8 ? "touchStart" : "touchMove",
+        touchPoints: [{ x: frame.x + frame.width * fraction, y }],
+      });
+    }
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await client.detach();
+  } else {
+    await next.click();
+  }
+  await expect(current.locator("h2")).toHaveText("Tiny Homes SA");
+  await expect(gallery.getByRole("status")).toHaveText("02 / 07");
+  await next.press("ArrowRight");
+  await expect(current.locator("h2")).toHaveText("Otaku Kulture");
+  await next.press("ArrowLeft");
+  await expect(current.locator("h2")).toHaveText("Tiny Homes SA");
+  await previous.click();
+  await expect(previous).toBeDisabled();
+  await expect(current.locator("h2")).toHaveText("Cognexa");
+  await next.focus();
+  await page.keyboard.press("Tab");
+  await expect(current.getByRole("link", { name: "Cognexa", exact: true })).toBeFocused();
+});
+
+test("the experience runs with local resources and every illustration decodes", async ({
+  page,
+  baseURL,
+}) => {
+  const offsite: string[] = [];
+  const origin = new URL(baseURL!).origin;
+  page.on("request", (request) => {
+    const resource = new URL(request.url());
+    if (/^https?:$/.test(resource.protocol) && resource.origin !== origin)
+      offsite.push(resource.href);
+  });
+  await page.goto("/experience");
+  await expect(page.locator("html")).toHaveClass(/has-webgl/, { timeout: 30000 });
+  const images = await page.locator("main img").evaluateAll(async (elements) => {
+    return Promise.all(
+      elements.map(async (element) => {
+        const image = element as HTMLImageElement;
+        image.loading = "eager";
+        await image.decode();
+        return new URL(image.currentSrc).href;
+      }),
+    );
+  });
+  expect(new Set(images).size).toBe(11);
+  for (const image of images) expect(new URL(image).origin).toBe(origin);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.getByRole("link", { name: "SCROLL TO EXPLORE" }).click();
+  await page.getByRole("link", { name: "PROOF", exact: true }).click();
+  const gallery = page.getByRole("region", { name: "Selected projects" });
+  await expect(gallery.locator(".project-step:not([inert]) .project-copy")).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  await gallery.getByRole("button", { name: "Next project" }).click();
+  await expect(gallery.locator(".project-step:not([inert]) h2")).toHaveText("Tiny Homes SA");
+  await expect(gallery.locator(".project-step:not([inert]) .project-copy")).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  expect(offsite).toEqual([]);
+});

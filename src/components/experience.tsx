@@ -1,4 +1,6 @@
 import Image from "next/image";
+import founders from "@/assets/images/founders.webp";
+import engineering from "@/assets/projects/engineering.webp";
 import Header, { Brand, whatsapp } from "./header";
 import Calculator from "./calculator";
 import ExperienceEffects from "./experience-effects";
@@ -115,14 +117,42 @@ export default function Experience() {
             </div>
           </section>
           <div id="proof" className="projects-section">
-            <div className="project-stage">
+            <div
+              className="project-stage"
+              role="region"
+              aria-label="Selected projects"
+              aria-roledescription="carousel"
+            >
+              <div className="project-bar">
+                <a className="eyebrow work-label" href={link("work")}>
+                  SELECTED WORK ↗
+                </a>
+                <div className="project-controls mono">
+                  <button type="button" aria-label="Previous project">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20 12H4m7-7-7 7 7 7" />
+                    </svg>
+                  </button>
+                  <span role="status" aria-atomic="true">
+                    <b>01</b> / {String(projects.length).padStart(2, "0")}
+                  </span>
+                  <button type="button" aria-label="Next project">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 12h16m-7-7 7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
               {projects.map((project, index) => (
-                <section className="project-step" key={project.name} data-project={index}>
+                <section
+                  className="project-step"
+                  key={project.name}
+                  data-project={index}
+                  aria-label={project.name}
+                  aria-roledescription="slide"
+                >
                   <div className="project-inner">
                     <div className="project-copy story-copy">
-                      <a className="eyebrow work-label" href={link("work")}>
-                        SELECTED WORK ↗
-                      </a>
                       <div className="project-outcome">
                         <h3>{project.outcome}</h3>
                         <span className="eyebrow">{project.category}</span>
@@ -143,11 +173,10 @@ export default function Experience() {
                       aria-label={`View ${project.name} project`}
                     >
                       <Image
-                        src={`/projects/${project.kind}.jpg`}
-                        alt={`${project.name} website preview`}
-                        width={1280}
-                        height={800}
-                        sizes="(max-width: 700px) 106vw, 60vw"
+                        src={project.image}
+                        alt={`${project.name} website concept`}
+                        placeholder="blur"
+                        unoptimized
                       />
                     </a>
                   </div>
@@ -225,21 +254,9 @@ export default function Experience() {
                   HAND-BUILT<small>EVERY CALL + FORM TRACKED</small>
                 </div>
                 <div className="panel-screen">
-                  <Image
-                    src="/projects/engineering.jpg"
-                    alt=""
-                    width={1280}
-                    height={800}
-                    sizes="(max-width: 700px) 62vw, 32vw"
-                  />
+                  <Image src={engineering} alt="" placeholder="blur" unoptimized />
                   <div className="panel-phone">
-                    <Image
-                      src="/projects/engineering.jpg"
-                      alt=""
-                      width={1280}
-                      height={800}
-                      sizes="(max-width: 700px) 20vw, 10vw"
-                    />
+                    <Image src={engineering} alt="" placeholder="blur" unoptimized />
                   </div>
                 </div>
               </div>
@@ -338,11 +355,10 @@ export default function Experience() {
             <div className="founder-grid reveal">
               <figure>
                 <Image
-                  src="/images/founders.jpg"
-                  width={660}
-                  height={900}
-                  alt="Ronnie James Botes and Keegan Shane Haumann, co-founders of Position Xero"
-                  sizes="(max-width: 700px) 90vw, 30vw"
+                  src={founders}
+                  alt="Illustration of co-founders Ronnie James Botes and Keegan Shane Haumann"
+                  placeholder="blur"
+                  unoptimized
                 />
                 <figcaption className="mono">
                   RONNIE JAMES BOTES & KEEGAN SHANE HAUMANN, CO-FOUNDERS
@@ -565,13 +581,7 @@ export default function Experience() {
               {posts.map((post) => (
                 <a className="post-card reveal" key={post.title} href={link(post.path)}>
                   <div className="post-image">
-                    <Image
-                      src={post.image}
-                      alt={post.alt}
-                      width={800}
-                      height={420}
-                      sizes="(max-width: 700px) 90vw, 30vw"
-                    />
+                    <Image src={post.image} alt={post.alt} placeholder="blur" unoptimized />
                   </div>
                   <div className="post-body">
                     <span className="eyebrow orange">{post.category}</span>
