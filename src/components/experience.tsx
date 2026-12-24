@@ -34,45 +34,72 @@ export default function Experience() {
       <main id="main">
         <div className="immersive-story" id="demand">
           <section className="hero story-section" aria-label="Introduction">
-            <div className="hero-inner story-copy">
-              <h1>
-                Web design and SEO <span>for South African businesses</span>
-              </h1>
-              <p className="hero-description">
-                For South African service businesses: websites that turn visitors into enquiries,
-                and SEO that gets you found on Google and in AI answers. Ads for leads sooner.
-              </p>
-              <ul className="specialities">
-                <li>WEB DEVELOPMENT</li>
-                <li>SEARCH & AI VISIBILITY</li>
-                <li>LEAD SYSTEMS</li>
-              </ul>
-              <p className="hero-note">
-                Position zero is the answer above the answers: the snippet Google reads out, the
-                source ChatGPT names.
-              </p>
-              <a className="pill hero-cta" href={link("packages")}>
-                Your website built free: see the packages
-              </a>
+            <div className="hero-frame">
+              <div className="hero-inner story-copy">
+                <h1>
+                  Web design and SEO <span>for South African businesses</span>
+                </h1>
+                <p className="hero-description">
+                  For South African service businesses: websites that turn visitors into enquiries,
+                  and SEO that gets you found on Google and in AI answers. Ads for leads sooner.
+                </p>
+                <ul className="specialities">
+                  <li>WEB DEVELOPMENT</li>
+                  <li>SEARCH & AI VISIBILITY</li>
+                  <li>LEAD SYSTEMS</li>
+                </ul>
+                <p className="hero-note">
+                  Position zero is the answer above the answers: the snippet Google reads out, the
+                  source ChatGPT names.
+                </p>
+                <a className="pill hero-cta" href={link("packages")}>
+                  Your website built free: see the packages
+                </a>
+              </div>
+              <div className="opening">
+                <div className="opening-copy">
+                  <span className="eyebrow">SPECIALISTS IN</span>
+                  <p>
+                    Web design
+                    <br />
+                    <span>and SEO.</span>
+                  </p>
+                  <div>Websites that bring in enquiries, and search work that gets you found.</div>
+                  <a className="pill" href={link("packages")}>
+                    See the packages
+                  </a>
+                </div>
+                <a className="explore-cue mono" href="#introduction">
+                  SCROLL TO EXPLORE
+                </a>
+                <aside className="news">
+                  <span className="eyebrow">NEWS</span>
+                  {[
+                    [
+                      "2026. 12. 16",
+                      "Local SEO or national SEO: which does your business need?",
+                      "local-or-national-seo",
+                    ],
+                    [
+                      "2026. 12. 09",
+                      "Does blogging still help SEO for a small business website?",
+                      "does-blogging-help-seo",
+                    ],
+                    [
+                      "2026. 12. 02",
+                      "Paying for your website monthly: what to check before you sign",
+                      "pay-monthly-website-south-africa",
+                    ],
+                  ].map(([date, title, path]) => (
+                    <a key={path} href={link("blog/" + path)}>
+                      <time dateTime={date.replaceAll(". ", "-")}>{date}</time>
+                      {title}
+                    </a>
+                  ))}
+                </aside>
+              </div>
             </div>
-            <div className="mobile-hero">
-              <span className="eyebrow">SPECIALISTS IN</span>
-              <p>
-                Web design
-                <br />
-                <span>and SEO.</span>
-              </p>
-              <div>Websites that bring in enquiries, and search work that gets you found.</div>
-              <a className="pill" href={link("packages")}>
-                See the packages
-              </a>
-              <span className="scroll-prompt">
-                SCROLL TO EXPLORE <span>↓</span>
-              </span>
-            </div>
-            <a className="explore-cue mono" href="#demand-copy">
-              SCROLL TO EXPLORE <span>↓</span>
-            </a>
+            <div id="introduction" aria-hidden="true" />
           </section>
           <section id="demand-copy" className="demand-section story-section">
             <div className="demand-copy story-copy">
@@ -88,43 +115,45 @@ export default function Experience() {
             </div>
           </section>
           <div id="proof" className="projects-section">
-            {projects.map((project, index) => (
-              <section className="project-step" key={project.name} data-project={index}>
-                <div className="project-inner">
-                  <div className="project-copy story-copy">
-                    <a className="eyebrow work-label" href={link("work")}>
-                      SELECTED WORK ↗
-                    </a>
-                    <div className="project-outcome">
-                      <h3>{project.outcome}</h3>
-                      <span className="eyebrow">{project.category}</span>
+            <div className="project-stage">
+              {projects.map((project, index) => (
+                <section className="project-step" key={project.name} data-project={index}>
+                  <div className="project-inner">
+                    <div className="project-copy story-copy">
+                      <a className="eyebrow work-label" href={link("work")}>
+                        SELECTED WORK ↗
+                      </a>
+                      <div className="project-outcome">
+                        <h3>{project.outcome}</h3>
+                        <span className="eyebrow">{project.category}</span>
+                      </div>
+                      <h2>
+                        <a href={project.href}>{project.name}</a>
+                      </h2>
+                      <p>{project.description}</p>
+                      <ul className="tags">
+                        {project.tags.map((tag) => (
+                          <li key={tag}>{tag}</li>
+                        ))}
+                      </ul>
                     </div>
-                    <h2>
-                      <a href={project.href}>{project.name}</a>
-                    </h2>
-                    <p>{project.description}</p>
-                    <ul className="tags">
-                      {project.tags.map((tag) => (
-                        <li key={tag}>{tag}</li>
-                      ))}
-                    </ul>
+                    <a
+                      href={project.href}
+                      className="project-preview"
+                      aria-label={`View ${project.name} project`}
+                    >
+                      <Image
+                        src={`/projects/${project.kind}.jpg`}
+                        alt={`${project.name} website preview`}
+                        width={1280}
+                        height={800}
+                        sizes="(max-width: 700px) 106vw, 60vw"
+                      />
+                    </a>
                   </div>
-                  <a
-                    href={project.href}
-                    className="project-preview"
-                    aria-label={`View ${project.name} project`}
-                  >
-                    <Image
-                      src={`/projects/${project.kind}.jpg`}
-                      alt={`${project.name} website preview`}
-                      width={1280}
-                      height={800}
-                      sizes="(max-width: 700px) 88vw, 64vw"
-                    />
-                  </a>
-                </div>
-              </section>
-            ))}
+                </section>
+              ))}
+            </div>
           </div>
           <section id="position-zero" className="position-section story-section">
             <div className="position-content">
@@ -178,70 +207,80 @@ export default function Experience() {
             </div>
           </section>
           <section id="services" className="feature-section story-section">
-            <div className="feature-copy story-copy">
-              <span className="eyebrow accent-label">01 / WEB DEVELOPMENT</span>
-              <h2>Websites built for leads</h2>
-              <p>
-                Websites and landing pages we design and build in code: quick to load, clear in the
-                first screen, and set up so every call and form fill is tracked. No WordPress, and
-                no plugin stack to keep patched.
-              </p>
-              <span className="mono feature-note">
-                The page every lead lands on, and you own it.
-              </span>
-            </div>
-            <div className="browser-illustration" aria-hidden="true">
-              <div>
-                <i />
-                <i />
-                <i />
-                <span>your-business.co.za</span>
+            <div className="feature-frame">
+              <div className="feature-copy story-copy">
+                <span className="eyebrow accent-label">01 / WEB DEVELOPMENT</span>
+                <h2>Websites built for leads</h2>
+                <p>
+                  Websites and landing pages we design and build in code: quick to load, clear in
+                  the first screen, and set up so every call and form fill is tracked. No WordPress,
+                  and no plugin stack to keep patched.
+                </p>
+                <span className="mono feature-note">
+                  The page every lead lands on, and you own it.
+                </span>
               </div>
-              <section>
-                <span>YOUR NEXT CHAPTER</span>
-                <strong>
-                  Built to
-                  <br />
-                  bring you
-                  <br />
-                  <b>business.</b>
-                </strong>
-                <em>LET’S GET STARTED ↗</em>
-              </section>
+              <div className="browser-illustration" aria-hidden="true">
+                <div className="panel-title">
+                  HAND-BUILT<small>EVERY CALL + FORM TRACKED</small>
+                </div>
+                <div className="panel-screen">
+                  <Image
+                    src="/projects/engineering.jpg"
+                    alt=""
+                    width={1280}
+                    height={800}
+                    sizes="(max-width: 700px) 62vw, 32vw"
+                  />
+                  <div className="panel-phone">
+                    <Image
+                      src="/projects/engineering.jpg"
+                      alt=""
+                      width={1280}
+                      height={800}
+                      sizes="(max-width: 700px) 20vw, 10vw"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
           <section className="feature-section seo-feature story-section">
-            <div className="feature-copy story-copy">
-              <span className="eyebrow accent-label">02 / AI + TRADITIONAL SEO</span>
-              <h2>Search & AI visibility</h2>
-              <p>
-                Search work for Google results, AI Overviews and the answers ChatGPT and Perplexity
-                give, so the people already searching for what you do can find your site. Technical,
-                on-page and content SEO plus AI-answer optimisation, because a growing share of your
-                buyers ask a model before they ever open a search box.
-              </p>
-              <span className="mono feature-note">
-                Position zero on Google. Named source in AI answers.
-              </span>
-            </div>
-            <div className="search-illustration" aria-hidden="true">
-              <div>
-                ⌕ &nbsp; the best business near me <span>↵</span>
-              </div>
-              <section>
-                <span>✦ AI OVERVIEW</span>
+            <div className="feature-frame">
+              <div className="feature-copy story-copy">
+                <span className="eyebrow accent-label">02 / AI + TRADITIONAL SEO</span>
+                <h2>Search & AI visibility</h2>
                 <p>
-                  The answer you’re
-                  <br />
-                  looking for is <b>you.</b>
+                  Search work for Google results, AI Overviews and the answers ChatGPT and
+                  Perplexity give, so the people already searching for what you do can find your
+                  site. Technical, on-page and content SEO plus AI-answer optimisation, because a
+                  growing share of your buyers ask a model before they ever open a search box.
                 </p>
-                <div className="result-lines">
+                <span className="mono feature-note">
+                  Position zero on Google. Named source in AI answers.
+                </span>
+              </div>
+              <div className="search-illustration" aria-hidden="true">
+                <div className="panel-title">
+                  POSITION ZERO<small>NAMED SOURCE IN AI ANSWERS</small>
+                </div>
+                <div className="panel-results">
+                  <div className="panel-query">
+                    emergency plumber near me <span>⌕</span>
+                  </div>
+                  <div className="panel-answer">
+                    <span>✦ AI OVERVIEW</span>
+                    <strong>YOUR BUSINESS ↗</strong>
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                  <small>MORE RESULTS</small>
                   <i />
                   <i />
                   <i />
                 </div>
-                <small>01 &nbsp; YOUR BUSINESS &nbsp; ↗</small>
-              </section>
+              </div>
             </div>
           </section>
         </div>

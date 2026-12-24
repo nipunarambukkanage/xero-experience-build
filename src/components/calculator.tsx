@@ -46,6 +46,10 @@ export default function Calculator() {
           How much revenue are
           <br className="desktop-break" /> missed leads costing you?
         </h2>
+        <p className="calculator-intro">
+          Set your own three numbers to see what a month of qualified leads would be worth to your
+          business.
+        </p>
         {fields.map((field) => (
           <div className="range-field" key={field.key}>
             <label htmlFor={`calc-${field.key}`}>

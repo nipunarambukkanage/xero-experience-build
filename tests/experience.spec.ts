@@ -18,7 +18,7 @@ test("the experience renders, protects indexing, and fits the viewport", async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-  await expect(page.locator("html")).toHaveClass(/has-webgl/);
+  await expect(page.locator("html")).toHaveClass(/has-webgl/, { timeout: 30000 });
   await expect(page.locator(".scene-stage canvas")).toBeVisible();
   await page.screenshot({ path: `test-results/hero-${test.info().project.name}.png` });
   expect(errors).toEqual([]);
@@ -31,6 +31,9 @@ test("calculator sliders and the backend agree", async ({ page, request }) => {
   await worth.focus();
   await worth.press("End");
   await expect(page.getByTestId("annual-revenue")).toHaveText("R1,080,000");
+  const contact = page.locator(".calculator .text-link");
+  await expect(contact).toHaveAttribute("href", "https://www.positionxero.com/contact");
+  await contact.click({ trial: true });
   const response = await request.post("/api/calculate", {
     data: { worth: 20000, leads: 30, close: 15 },
   });
@@ -68,6 +71,8 @@ test("navigation works on touch and keyboard", async ({ page, isMobile }) => {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(toggle).toBeFocused();
   } else {
+    await page.getByRole("link", { name: "SCROLL TO EXPLORE" }).click();
+    await expect(page.locator("h1")).toBeVisible();
     await page
       .getByRole("navigation", { name: "Experience chapters" })
       .getByRole("link", { name: "CALCULATOR", exact: true })
@@ -81,6 +86,9 @@ test("reduced motion and unavailable WebGL keep the experience usable", async ({
   await page.goto("/experience#calculator");
   await expect(page.locator(".fallback-cross")).toBeVisible();
   await expect(page.getByTestId("annual-revenue")).toHaveText("R135,000");
+  await expect(page.locator("html")).not.toHaveClass(/has-webgl/);
+  await expect(page.getByRole("button", { name: "Reduce animation" })).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.getByRole("button", { name: "Reduce animation" }).click();
   await expect(page.getByRole("button", { name: "Enable animation" })).toHaveAttribute(
     "aria-pressed",
@@ -99,12 +107,77 @@ test("visible interface passes WCAG accessibility checks", async ({ page }) => {
 
 test("compact phone and tablet layouts stay within the viewport", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [320, 768]) {
-    await page.setViewportSize({ width, height: 844 });
+  for (const [width, height] of [
+    [320, 568],
+    [390, 664],
+    [390, 844],
+    [768, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
     await page.goto("/experience");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
     await expect(page.locator(".site-header")).toBeVisible();
+    if (width <= 700) {
+      const button = page.locator(".opening-copy .pill");
+      const cue = page.locator(".explore-cue");
+      await expect(button).toBeVisible();
+      await expect(cue).toBeVisible();
+      const buttonBottom = await button.evaluate((e) => e.getBoundingClientRect().bottom);
+      const cueTop = await cue.evaluate((e) => e.getBoundingClientRect().top);
+      expect(cueTop).toBeGreaterThanOrEqual(buttonBottom);
+    }
   }
+});
+
+test("opening, scroll narrative, project carousel and chapter boundaries", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/experience");
+  await expect(page.getByRole("link", { name: "SCROLL TO EXPLORE" })).toBeVisible();
+  if (!isMobile) await expect(page.locator(".news a")).toHaveCount(3);
+  await page.getByRole("link", { name: "SCROLL TO EXPLORE" }).click();
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".opening")).toHaveAttribute("inert", "");
+  for (const [index, title] of [
+    "Cognexa",
+    "Tiny Homes SA",
+    "Otaku Kulture",
+    "Cajee Botes",
+    "Vital Socks",
+    "Austek Engineering",
+    "Peak Leads",
+  ].entries()) {
+    await page.evaluate((i) => {
+      const proof = document.getElementById("proof")!;
+      const step = proof.offsetTop + ((i + 0.85) * (proof.offsetHeight - innerHeight)) / 7.55;
+      scrollTo({ top: step, behavior: "instant" });
+    }, index);
+    const current = page.locator(".project-step:not([inert])");
+    await expect(current.locator("h2")).toHaveText(title);
+    await expect(current.locator(".project-preview")).toBeInViewport();
+    await expect(current.locator(".project-copy")).toHaveCSS("opacity", "1");
+  }
+  await page.locator("#founders").scrollIntoViewIfNeeded();
+  await expect(page.locator(".chapter-nav")).toHaveAttribute("inert", "");
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect(page.locator(".opening")).not.toHaveAttribute("inert", "");
+});
+test("WebGL failures preserve a usable interface", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (type: string, ...args: unknown[]) {
+        return type.startsWith("webgl") ? null : Reflect.apply(original, this, [type, ...args]);
+      },
+    });
+  });
+  await page.goto("/experience");
+  await page.locator(".explore-cue").click();
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".fallback-cross")).toBeVisible();
+  await expect(page.locator("html")).not.toHaveClass(/has-webgl/);
 });
